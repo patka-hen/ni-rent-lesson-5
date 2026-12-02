@@ -1,4 +1,4 @@
-from src.models import Apartment, Bill, Parameters, Tenant, Transfer
+from src.models import Apartment, ApartmentSettlement, Bill, Parameters, Tenant, TenantSettlement, Transfer
 
 
 class Manager:
@@ -44,4 +44,23 @@ class Manager:
             if bill.apartment == apartment_key
             and (year is None or bill.settlement_year == year)
             and (month is None or bill.settlement_month == month)
+        )
+
+    def create_apartment_settlement(self, apartment_key: str, year: int, month: int) -> ApartmentSettlement | None:
+        """Rozliczenie mieszkania za dany miesiąc.
+
+        Bilans (total_due_pln) = suma przelewów - suma rachunków.
+        Przelewy zostaną uwzględnione w kolejnym kroku, na razie wynoszą 0.
+        """
+        total_bills = self.get_apartment_costs(apartment_key, year, month)
+        if total_bills is None:
+            return None
+        total_rent = 0.0
+        return ApartmentSettlement(
+            apartment=apartment_key,
+            year=year,
+            month=month,
+            total_rent_pln=total_rent,
+            total_bills_pln=total_bills,
+            total_due_pln=total_rent - total_bills,
         )
