@@ -64,3 +64,33 @@ class Manager:
             total_bills_pln=total_bills,
             total_due_pln=total_rent - total_bills,
         )
+
+    def create_tenants_settlements(self, apartment_settlement: ApartmentSettlement) -> list[TenantSettlement]:
+        """Rozliczenia najemców na podstawie rozliczenia mieszkania.
+
+        Koszty (rachunki) dzielone są po równo między najemców mieszkania.
+        Przelewy zostaną uwzględnione w kolejnym kroku, na razie wynoszą 0.
+        Gdy mieszkanie nie ma najemców, zwracana jest pusta lista.
+        """
+        tenant_keys = [
+            key for key, tenant in self.tenants.items()
+            if tenant.apartment == apartment_settlement.apartment
+        ]
+        if not tenant_keys:
+            return []
+
+        bills_share = apartment_settlement.total_bills_pln / len(tenant_keys)
+        rent = 0.0
+        return [
+            TenantSettlement(
+                tenant=key,
+                apartment_settlement=apartment_settlement.apartment,
+                year=apartment_settlement.year,
+                month=apartment_settlement.month,
+                rent_pln=rent,
+                bills_pln=bills_share,
+                total_due_pln=bills_share,
+                balance_pln=rent - bills_share,
+            )
+            for key in tenant_keys
+        ]
